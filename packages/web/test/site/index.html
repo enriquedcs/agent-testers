@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pedal - bike rental</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="top"></div>
+<header><strong>Pedal</strong><nav><a href="book.html">Book a ride</a> · <span id="cart">Cart (0)</span></nav></header>
+<main>
+  <h1>Rent a bike for the day</h1>
+  <p id="loading">Loading bikes...</p>
+  <div id="bikes"></div>
+  <p id="added" role="status"></p>
+  <h2>News</h2>
+  <p>Get our spring offers by email.</p>
+  <input type="email" placeholder="Your email"> <button id="subscribe">Subscribe</button>
+  <div class="spacer"></div>
+  <footer><a href="contact.html">Contact us</a></footer>
+</main>
+<script>
+  // Trap 1: a banner slides in at the top after the first paint and pushes everything down.
+  setTimeout(() => {
+    const b = document.createElement('div');
+    b.className = 'banner';
+    b.innerHTML = '<span>Welcome back! Spring prices are here.</span> <button id="dismiss">Dismiss</button>';
+    document.getElementById('top').append(b);
+    document.getElementById('dismiss').onclick = () => b.remove();
+  }, 500);
+  // Trap 2: the list loads late, and in a different order each time.
+  const bikes = [['City bike', 18], ['Mountain bike', 25], ['Cargo bike', 30]];
+  if (Math.random() < 0.5) bikes.reverse();
+  setTimeout(() => {
+    document.getElementById('loading').remove();
+    for (const [name, price] of bikes) {
+      const div = document.createElement('div');
+      div.className = 'bike';
+      div.innerHTML = `<span><strong>${name}</strong> ${price} EUR / day</span><button>Rent</button>`;
+      // Bug: the message says it was added, but the cart counter never changes.
+      div.querySelector('button').onclick = () => setTimeout(() => (document.getElementById('added').textContent = `${name} added to your cart`), 300);
+      document.getElementById('bikes').append(div);
+    }
+  }, 800);
+</script>
+</body>
+</html>

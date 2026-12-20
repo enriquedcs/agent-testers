@@ -1,0 +1,27 @@
+{
+  "name": "@agent-testers/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web persona testers on Playwright: explore, record, replay.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "at-web": "src/cli.ts"
+  },
+  "scripts": {
+    "web": "node src/cli.ts",
+    "demo": "node test/serve.ts 4173",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@playwright/test": "1.63.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.9.0"
+  }
+}

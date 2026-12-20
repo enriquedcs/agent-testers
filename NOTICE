@@ -9,5 +9,12 @@ Pierre Raffalli (Copyright (c) 2026 Pierre Raffalli):
 Any file copied or adapted from them keeps their copyright notice and the MIT
 license text in its header.
 
+Files adapted from them:
+  - packages/web/src/page.js (element list: roles, accessible names, on-screen
+    test), from web-agent-testers plugins/web-agent-testers/scripts/page.js
+
 Uses Maestro (https://github.com/mobile-dev-inc/Maestro), Apache License 2.0,
 as an external tool. No Maestro code is included in this repository.
+
+Uses Playwright (https://github.com/microsoft/playwright), Apache License 2.0,
+as an npm dependency of packages/web.

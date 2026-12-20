@@ -1,0 +1,8 @@
+{
+  "name": "Phone test persona (used by the package's own tests)",
+  "goal": "Book a ride on a phone.",
+  "locale": "es-MX",
+  "darkMode": true,
+  "reduceMotion": true,
+  "web": { "device": "Pixel 7", "browser": "chromium" }
+}
