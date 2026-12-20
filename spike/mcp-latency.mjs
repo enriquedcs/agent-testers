@@ -5,7 +5,7 @@
 // Uses each platform's built-in Settings app, so no app build is needed.
 //
 //   node spike/mcp-latency.mjs [--rounds 10] [--out spike-results/latency.json]
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
@@ -49,7 +49,34 @@ async function tool(name, args) {
   return { ms, text, res };
 }
 
+// One retry after a pause: the first calls on a new iOS Simulator start Maestro's XCTest
+// driver, which can drop the connection once. Every failure is counted, not fatal.
+async function timed(name, args, errors) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try { return (await tool(name, args)).ms; }
+    catch (e) {
+      errors.push({ tool: name, attempt, error: e.message.slice(0, 300) });
+      console.warn(`  ${name} failed (attempt ${attempt}): ${e.message.split('\n')[0].slice(0, 160)}`);
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+  }
+  return null;
+}
+
+// The same screenshot taken without Maestro, to compare (the CLI could take it this way).
+function nativeScreenshotMs(platform, id) {
+  const sdk = process.env.ANDROID_HOME || `${process.env.HOME}/Library/Android/sdk`;
+  const t0 = performance.now();
+  try {
+    if (platform === 'ios') execFileSync('xcrun', ['simctl', 'io', id, 'screenshot', '/tmp/agent-testers-shot.png'], { stdio: 'ignore' });
+    else execFileSync(`${sdk}/platform-tools/adb`, ['-s', id, 'exec-out', 'screencap', '-p'], { stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 });
+  } catch { return null; }
+  return performance.now() - t0;
+}
+
 const stats = (xs) => {
+  xs = xs.filter((x) => x != null);
+  if (!xs.length) return { n: 0 };
   const s = [...xs].sort((a, b) => a - b), q = (p) => s[Math.min(s.length - 1, Math.floor(p * s.length))];
   return { n: s.length, median_ms: Math.round(q(0.5)), p90_ms: Math.round(q(0.9)), max_ms: Math.round(s[s.length - 1]) };
 };
@@ -69,24 +96,37 @@ async function main() {
   for (const [platform, dev] of targets) {
     console.log(`\n${platform}: ${dev.name} (${dev.device_id})`);
     const id = dev.device_id;
-    const launch = await tool('run', { device_id: id, yaml: `appId: ${SETTINGS[platform]}\n---\n- launchApp:\n    stopApp: true` });
-    const t = { inspect_screen: [], take_screenshot: [], run_one_command: [] };
+    const errors = [];
+    const appYaml = (cmd) => `appId: ${SETTINGS[platform]}\n---\n${cmd}`;
+    const launchMs = await timed('run', { device_id: id, yaml: appYaml('- launchApp:\n    stopApp: true') }, errors);
+    await timed('inspect_screen', { device_id: id }, errors); // warm-up, not counted
+    const t = { inspect_screen: [], take_screenshot: [], native_screenshot: [], run_one_command: [] };
     let elements = 0;
     for (let i = 0; i < ROUNDS; i++) {
-      const ins = await tool('inspect_screen', { device_id: id });
-      t.inspect_screen.push(ins.ms);
-      elements = (ins.text.match(/"(txt|a11y|rid)"/g) || []).length;
-      t.take_screenshot.push((await tool('take_screenshot', { device_id: id })).ms);
-      t.run_one_command.push((await tool('run', { device_id: id, yaml: `appId: ${SETTINGS[platform]}\n---\n- waitForAnimationToEnd` })).ms);
+      const ins = await tool('inspect_screen', { device_id: id }).catch((e) => { errors.push({ tool: 'inspect_screen', error: e.message.slice(0, 300) }); return null; });
+      t.inspect_screen.push(ins ? ins.ms : null);
+      if (ins) elements = (ins.text.match(/"(txt|a11y|rid)"/g) || []).length;
+      t.take_screenshot.push(await timed('take_screenshot', { device_id: id }, errors));
+      t.native_screenshot.push(nativeScreenshotMs(platform, id));
+      t.run_one_command.push(await timed('run', { device_id: id, yaml: appYaml('- waitForAnimationToEnd') }, errors));
     }
-    const step = t.inspect_screen.map((v, i) => v + t.take_screenshot[i] + t.run_one_command[i]);
+    const step = t.inspect_screen.map((v, i) => {
+      const shot = t.take_screenshot[i] ?? t.native_screenshot[i];
+      return v != null && shot != null && t.run_one_command[i] != null ? v + shot + t.run_one_command[i] : null;
+    });
+    const stepNative = t.inspect_screen.map((v, i) =>
+      v != null && t.native_screenshot[i] != null && t.run_one_command[i] != null ? v + t.native_screenshot[i] + t.run_one_command[i] : null);
     result.platforms[platform] = {
-      device: dev.name, launch_ms: Math.round(launch.ms), elements_with_text_or_id: elements,
+      device: dev.name, launch_ms: launchMs && Math.round(launchMs), elements_with_text_or_id: elements,
       inspect_screen: stats(t.inspect_screen), take_screenshot: stats(t.take_screenshot),
-      run_one_command: stats(t.run_one_command), one_agent_step: stats(step),
+      native_screenshot: stats(t.native_screenshot), run_one_command: stats(t.run_one_command),
+      one_agent_step: stats(step), one_agent_step_native_shot: stats(stepNative),
+      errors,
     };
+    if (errors.length) console.log(`  ${errors.length} failed call(s), kept in the results file`);
     for (const [k, v] of Object.entries(result.platforms[platform]))
-      if (typeof v === 'object') console.log(`  ${k.padEnd(18)} median ${v.median_ms} ms, p90 ${v.p90_ms} ms`);
+      if (v && typeof v === 'object' && 'n' in v)
+        console.log(`  ${k.padEnd(27)} ${v.n ? `median ${v.median_ms} ms, p90 ${v.p90_ms} ms (n=${v.n})` : 'no successful call'}`);
   }
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify(result, null, 2));
