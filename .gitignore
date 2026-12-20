@@ -1,0 +1,5 @@
+node_modules/
+runs/
+results/
+*.params.json
+.DS_Store

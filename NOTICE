@@ -1,0 +1,13 @@
+agent-testers
+Copyright (c) 2026 agent-testers contributors
+Released under the MIT license (see LICENSE).
+
+Inspired by, and planned to reuse parts of, these MIT-licensed projects by
+Pierre Raffalli (Copyright (c) 2026 Pierre Raffalli):
+  - https://github.com/pierridotite/mobile-agent-testers
+  - https://github.com/pierridotite/web-agent-testers
+Any file copied or adapted from them keeps their copyright notice and the MIT
+license text in its header.
+
+Uses Maestro (https://github.com/mobile-dev-inc/Maestro), Apache License 2.0,
+as an external tool. No Maestro code is included in this repository.
