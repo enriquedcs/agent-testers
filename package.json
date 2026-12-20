@@ -3,10 +3,14 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22.18" },
-  "workspaces": ["packages/*"],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "test": "node --test packages/*/test/*.test.ts",
+    "test": "npm test --workspaces --if-present",
     "typecheck": "tsc -p tsconfig.json",
     "mobile": "node packages/mobile/src/cli.ts"
   },
