@@ -13,6 +13,7 @@ Two questions decide the design. Run this on a Mac.
 ```bash
 bash spike/check-env.sh          # what is missing, and how to install it (installs nothing)
 bash spike/boot-devices.sh       # boots an iOS Simulator and an Android emulator
+                                 # ONLY=android (or ONLY=ios) to start with one platform
 node spike/mcp-latency.mjs       # question 1 -> spike-results/latency.json
 ```
 
