@@ -1,0 +1,7 @@
+{
+  "name": "Test persona (used by the package's own tests)",
+  "goal": "Rent a bike and book a ride.",
+  "locale": "en-GB",
+  "darkMode": false,
+  "web": { "device": "Desktop Chrome", "browser": "chromium" }
+}

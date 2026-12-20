@@ -1,0 +1,10 @@
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #1f2937; background: #fff; }
+@media (prefers-color-scheme: dark) { body { background: #111827; color: #e5e7eb; } a { color: #93c5fd; } }
+header { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-bottom: 1px solid #d1d5db; }
+main { padding: 20px; max-width: 720px; margin: auto; }
+.banner { background: #fef3c7; color: #1f2937; padding: 24px 20px; display: flex; justify-content: space-between; align-items: center; }
+.bike { border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; margin: 12px 0; display: flex; justify-content: space-between; align-items: center; }
+button { font: inherit; padding: 8px 14px; }
+.spacer { height: 1200px; }
+.notice { background: #dbeafe; color: #1f2937; padding: 20px; margin-bottom: 16px; }
+label { display: block; margin-top: 12px; }
