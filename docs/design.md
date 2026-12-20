@@ -39,8 +39,8 @@ ProofShot: human review of findings
 | `type N "text"` | taps field N, types text stored as `${TEXT_k}` | `tapOn` + `inputText` |
 | `swipe up/down/left/right` | swipes the screen | `swipe` / `scroll` |
 | `back`, `launch`, `relaunch` | navigation | `back` (Android), `launchApp` |
-| `check visible "x"` | assertion that must hold | `assertVisible` |
-| `bug visible "x"` | known-bug assertion, reported as fixed when it stops holding | conditional `runFlow` |
+| `check visible "x"` / `check hidden "x"` | assertion that must hold; a failing one is a finding | `assertVisible` / `assertNotVisible` |
+| `bug "desc"`, `bug visible "x" "desc"` | finding with screenshot; with an assertion, replay shows whether it is still there | conditional `runFlow` |
 | `save name` | writes the flow and trace for this path | - |
 
 ### Selector choice (in order)
@@ -59,11 +59,27 @@ the agent chose.
 A persona sets device, locale, text size, dark mode, contrast and network. Applied with
 `xcrun simctl` on iOS and `adb` on Android before the app starts.
 
+## Phase 0 results (2026-12-20, [spike-results/](../spike-results/))
+
+- Latency per agent step (inspect + screenshot + one command): iOS 2.5 s median / 6.3 s p90,
+  Android 0.7 s / 2.6 s. Acceptable for Maestro as the exploration driver.
+- The YAML the agent ran did **not** replay. iOS: `tapOn: "General"` landed on "Apple
+  Intelligence & Siri" because two launch banners collapsed and reflowed the list. Android: a
+  bare `scroll` did not take, so the next element was not found.
+- An iOS simulator's XCTest driver went stale ("Device became unreachable") and stayed broken
+  after a simulator reboot; only restarting `maestro mcp` clears it.
+
+What phase 1 does about it (details in [packages/mobile](../packages/mobile/README.md)): the
+flow waits after `launchApp` for animations and for texts seen only at launch to go away;
+swipes that bring the next target into view are saved as `scrollUntilVisible`; every tap
+re-reads the screen, waits until the element stops moving and re-checks the selector right
+before acting; each session runs its own `maestro mcp`, restarted on a stale driver.
+
 ## Phases
 
-0. **Spike**: Claude Code + `maestro mcp` on the Mac, one iOS Simulator and one Android
+0. **Spike** (done): Claude Code + `maestro mcp` on the Mac, one iOS Simulator and one Android
    emulator. Measure latency per action and check that recorded YAML replays on both.
-1. **MVP**: the CLI with selector verification, one persona per platform, report + flow.
+1. **MVP** (in progress): the CLI with selector verification, one persona per platform, report + flow.
 2. **Differentiators**: persona matrix in parallel, iOS x Android report, confirmation by
    replay, video per finding, cross-platform replay.
 3. **Integration**: GitHub Actions workflow, ProofShot import, web testers with Playwright.

@@ -1,0 +1,13 @@
+{
+  "name": "@agent-testers/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Persona-driven exploration of iOS and Android apps through Maestro; every path becomes a replayable Maestro flow.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "agent-testers-mobile": "bin/agent-testers-mobile" },
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Raúl, low vision, night owl",
+  "goal": "Complete the main task with large text and dark mode, and report anything clipped, overlapping or unreadable.",
+  "locale": "en-US",
+  "darkMode": true,
+  "textScale": 1.5,
+  "network": "3g",
+  "reduceMotion": true,
+  "increaseContrast": true,
+  "ios": { "device": "iPhone 17" },
+  "android": { "avd": "Pixel_8" },
+  "web": { "device": "iPhone 15", "browser": "chromium" }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Ana, first-time user",
+  "goal": "Find where the app shows its version and settings, as someone who has never used it.",
+  "locale": "es-MX",
+  "darkMode": false,
+  "textScale": 1.0,
+  "network": "wifi",
+  "reduceMotion": false,
+  "increaseContrast": false,
+  "ios": { "device": "iPhone 17" },
+  "android": { "avd": "Pixel_8" },
+  "web": { "device": "Desktop Chrome", "browser": "chromium" }
+}
