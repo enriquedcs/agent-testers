@@ -1,0 +1,13 @@
+{
+  "name": "Default user (smoke test)",
+  "goal": "Reach the screen that shows the software version.",
+  "locale": "en-US",
+  "darkMode": false,
+  "textScale": 1.0,
+  "network": "wifi",
+  "reduceMotion": false,
+  "increaseContrast": false,
+  "ios": { "device": "iPhone 17" },
+  "android": { "avd": "Pixel_8" },
+  "web": { "device": "Desktop Chrome", "browser": "chromium" }
+}

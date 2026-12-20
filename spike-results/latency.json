@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-20T03:22:11.232Z",
+  "rounds": 10,
+  "platforms": {
+    "ios": {
+      "device": "iPhone 17 - iOS 26.5 - A69F08C0-DB31-41C0-BC31-130D457BB228",
+      "launch_ms": 16566,
+      "elements_with_text_or_id": 77,
+      "inspect_screen": {
+        "n": 10,
+        "median_ms": 235,
+        "p90_ms": 2771,
+        "max_ms": 2771
+      },
+      "take_screenshot": {
+        "n": 10,
+        "median_ms": 274,
+        "p90_ms": 1470,
+        "max_ms": 1470
+      },
+      "run_one_command": {
+        "n": 10,
+        "median_ms": 2032,
+        "p90_ms": 2508,
+        "max_ms": 2508
+      },
+      "one_agent_step": {
+        "n": 10,
+        "median_ms": 2529,
+        "p90_ms": 6284,
+        "max_ms": 6284
+      }
+    },
+    "android": {
+      "device": "Pixel_8",
+      "launch_ms": 5331,
+      "elements_with_text_or_id": 105,
+      "inspect_screen": {
+        "n": 10,
+        "median_ms": 83,
+        "p90_ms": 522,
+        "max_ms": 522
+      },
+      "take_screenshot": {
+        "n": 10,
+        "median_ms": 193,
+        "p90_ms": 726,
+        "max_ms": 726
+      },
+      "run_one_command": {
+        "n": 10,
+        "median_ms": 448,
+        "p90_ms": 1378,
+        "max_ms": 1378
+      },
+      "one_agent_step": {
+        "n": 10,
+        "median_ms": 699,
+        "p90_ms": 2626,
+        "max_ms": 2626
+      }
+    }
+  }
+}

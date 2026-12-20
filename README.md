@@ -4,8 +4,8 @@ AI testers that use your mobile app like real people, on an **iOS Simulator and 
 Android emulator at the same time**, and leave behind a **Maestro flow** for every
 path they took, so it replays on both platforms with no model.
 
-> Status: phase 0 (feasibility spike). Nothing to install yet. See [docs/design.md](docs/design.md)
-> for the plan and [spike/](spike/) to run the spike on a Mac.
+> Status: phase 1 (MVP). The mobile CLI is in [packages/mobile](packages/mobile); a web tester
+> with Playwright is in progress in packages/web. See [docs/design.md](docs/design.md) for the plan.
 
 ## The idea
 
@@ -27,12 +27,23 @@ What we add over existing agent testers:
 - **Human review in [ProofShot](https://github.com/enriquedcs/proofshot)**: annotate, confirm or
   dismiss each finding and export it as an issue with the flow that reproduces it.
 
-## Requirements (planned)
+## Requirements
 
 - macOS with Xcode (iOS Simulator) and Android SDK (emulator)
 - Java 17+ and the Maestro CLI
-- Node.js 22+
+- Node.js 22.18+ (runs the TypeScript directly, no build)
 - Claude Code
+
+## Quick start (mobile)
+
+```bash
+npm install
+node packages/mobile/scripts/smoke.ts        # no model: explore Settings, save, replay 3x
+```
+
+Then, in Claude Code in this folder: *"Explore com.apple.Preferences as persona ana-first-time
+on iOS"*. The [explore-mobile](.claude/skills/explore-mobile/SKILL.md) skill drives the CLI.
+Details: [packages/mobile/README.md](packages/mobile/README.md). Personas: [personas/](personas/).
 
 ## License
 
